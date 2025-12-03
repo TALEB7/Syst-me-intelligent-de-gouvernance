@@ -1,0 +1,4 @@
+2025-11-27 15:33:09,859 | CLASSIFICATION | file=test_pii.txt | sensitivity=restricted | risk=95
+2025-11-27 15:33:09,859 | POLICY_APPLIED | file=test_pii.txt | actions=ALERT,ENCRYPT,QUARANTINE
+2025-11-28 21:03:15,033 | CLASSIFICATION | file=test_public.txt | sensitivity=public | risk=10
+2025-11-28 21:03:15,034 | POLICY_APPLIED | file=test_public.txt | actions=none

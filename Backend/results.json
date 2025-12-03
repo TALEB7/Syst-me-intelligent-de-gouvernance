@@ -1,0 +1,60 @@
+[
+  {
+    "file": "test_pii.txt",
+    "classification": {
+      "sensitivity_level": "restricted",
+      "categories": [
+        "PII",
+        "Financial"
+      ],
+      "risk_score": 95,
+      "reason": "Personal Identifiable Information (SSN, Credit Card) disclosed"
+    },
+    "policy": {
+      "original_classification": {
+        "sensitivity_level": "restricted",
+        "categories": [
+          "PII",
+          "Financial"
+        ],
+        "risk_score": 95,
+        "reason": "Personal Identifiable Information (SSN, Credit Card) disclosed"
+      },
+      "actions": [
+        "ALERT",
+        "ENCRYPT",
+        "QUARANTINE"
+      ],
+      "retention_days": 2555,
+      "final_risk_score": 95,
+      "applied_at": "2025-11-27T14:33:09.856059+00:00"
+    },
+    "timestamp": "2025-11-27T14:33:09.856614"
+  },
+  {
+    "file": "test_public.txt",
+    "classification": {
+      "sensitivity_level": "public",
+      "categories": [
+        "Public"
+      ],
+      "risk_score": 10,
+      "reason": "The text is a blog post about AI, which is generally public information."
+    },
+    "policy": {
+      "original_classification": {
+        "sensitivity_level": "public",
+        "categories": [
+          "Public"
+        ],
+        "risk_score": 10,
+        "reason": "The text is a blog post about AI, which is generally public information."
+      },
+      "actions": [],
+      "retention_days": null,
+      "final_risk_score": 10,
+      "applied_at": "2025-11-28T20:03:15.023820+00:00"
+    },
+    "timestamp": "2025-11-28T20:03:15.028615"
+  }
+]

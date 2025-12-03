@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Data Governance Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-shield-check"></i> Data Governance Dashboard
+            </span>
+            <div class="text-white">
+                <small id="serverStatus" class="badge bg-danger">Checking...</small>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4 pb-4">
+        
+        <!-- TABS NAVIGATION -->
+        <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button">
+                    <i class="bi bi-upload"></i> Upload & Classify
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="files-tab" data-bs-toggle="tab" data-bs-target="#files" type="button">
+                    <i class="bi bi-folder-check"></i> My Files
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="test-tab" data-bs-toggle="tab" data-bs-target="#test" type="button">
+                    <i class="bi bi-lightning-fill"></i> Test LLM
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="audit-tab" data-bs-toggle="tab" data-bs-target="#audit" type="button">
+                    <i class="bi bi-clock-history"></i> Audit Log
+                </button>
+            </li>
+        </ul>
+
+        <!-- TAB CONTENT -->
+        <div class="tab-content" id="mainTabContent">
+
+            <!-- TAB 1: DASHBOARD -->
+            <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+                
+                <!-- STATS CARDS -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted"><i class="bi bi-file-earmark"></i> Total Files</h6>
+                                <p class="stat-value" id="totalFiles">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted"><i class="bi bi-exclamation-triangle"></i> Avg Risk</h6>
+                                <p class="stat-value text-warning" id="avgRisk">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted"><i class="bi bi-lock-fill"></i> Restricted</h6>
+                                <p class="stat-value text-danger" id="restrictedCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted"><i class="bi bi-globe"></i> Public</h6>
+                                <p class="stat-value text-success" id="publicCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHART & QUICK STATS -->
+                <div class="row mb-4">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-pie-chart"></i> Sensitivity Distribution</h5>
+                                <canvas id="chart" height="80"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-graph-up"></i> Quick Stats</h5>
+                                <div class="quick-stats">
+                                    <div class="stat-row">
+                                        <span>🔴 Restricted:</span>
+                                        <strong id="qs-restricted">0</strong>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>🟡 Confidential:</span>
+                                        <strong id="qs-confidential">0</strong>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>🔵 Internal:</span>
+                                        <strong id="qs-internal">0</strong>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>🟢 Public:</span>
+                                        <strong id="qs-public">0</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECENT CLASSIFICATIONS -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-clock-history"></i> Recent Classifications</h5>
+                        <div id="recentContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: UPLOAD & CLASSIFY -->
+            <div class="tab-pane fade" id="upload" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-cloud-upload"></i> Upload Document</h5>
+                                <p class="text-muted">Upload a file to automatically classify and store it securely</p>
+                                
+                                <form id="uploadForm">
+                                    <div class="mb-3">
+                                        <label for="fileInput" class="form-label">Choose File</label>
+                                        <input type="file" class="form-control form-control-lg" id="fileInput" accept=".pdf,.txt,.doc,.docx,.xlsx,.csv" required>
+                                        <small class="text-muted">Supported: PDF, TXT, DOC, DOCX, XLSX, CSV</small>
+                                    </div>
+
+                                    <div id="uploadProgress" style="display: none;">
+                                        <div class="progress mb-3">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="uploadBar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <p id="uploadStatus" class="text-muted">Uploading...</p>
+                                    </div>
+
+                                    <button type="button" onclick="uploadAndClassify()" class="btn btn-primary btn-lg w-100">
+                                        <i class="bi bi-lightning-charge"></i> Upload & Classify
+                                    </button>
+                                </form>
+
+                                <div id="uploadResult" style="display: none;" class="mt-4">
+                                    <div class="alert alert-info" id="uploadResultContent"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPLOAD HISTORY -->
+                        <div class="card mt-4">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-list-check"></i> Upload History</h5>
+                                <div id="uploadHistoryContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: MY FILES -->
+            <div class="tab-pane fade" id="files" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-folder2-open"></i> All Classified Files</h5>
+                        <div id="filesTableContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: TEST LLM -->
+            <div class="tab-pane fade" id="test" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-robot"></i> Test LLM Classifier</h5>
+                                <p class="text-muted">Test the Mistral 7B model directly with raw text</p>
+
+                                <div class="mb-3">
+                                    <label for="testInput" class="form-label">Text to Classify</label>
+                                    <textarea id="testInput" class="form-control" rows="6" placeholder="Paste text here to test classification..."></textarea>
+                                    <small class="text-muted">Example: 'My social security number is 123-45-6789'</small>
+                                </div>
+
+                                <button onclick="classifyText()" class="btn btn-primary">
+                                    <i class="bi bi-play-circle"></i> Classify
+                                </button>
+                                <button onclick="document.getElementById('testInput').value = ''" class="btn btn-secondary">
+                                    <i class="bi bi-eraser"></i> Clear
+                                </button>
+
+                                <div id="testResult" style="display: none;" class="mt-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Classification Result</h6>
+                                            <div id="testResultContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: AUDIT LOG -->
+            <div class="tab-pane fade" id="audit" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-clipboard-check"></i> Audit Trail</h5>
+                        <p class="text-muted">Complete history of all operations for compliance and traceability</p>
+                        <div id="auditContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <p>Data Governance System | Powered by Mistral 7B LLM</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+
+
+    <!-- FILE DETAILS MODAL -->
+<div class="modal fade" id="fileDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📄 File Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="fileDetailsContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadBtn">
+                    <i class="bi bi-download"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
